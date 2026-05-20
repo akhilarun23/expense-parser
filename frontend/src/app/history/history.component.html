@@ -1,0 +1,132 @@
+<div class="history-container">
+
+  @if (expenses().length > 0) {
+    <div class="summary-row">
+      <mat-card class="summary-card total">
+        <mat-card-content>
+          <mat-icon>account_balance_wallet</mat-icon>
+          <div>
+            <div class="summary-label">Total Spent</div>
+            <div class="summary-value">${{ totalSpent | number:'1.2-2' }}</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card count">
+        <mat-card-content>
+          <mat-icon>receipt</mat-icon>
+          <div>
+            <div class="summary-label">Expenses</div>
+            <div class="summary-value">{{ expenses().length }}</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      @for (entry of categoryEntries(); track entry[0]) {
+        <mat-card class="summary-card">
+          <mat-card-content>
+            <mat-icon>{{ categoryIcon(entry[0]) }}</mat-icon>
+            <div>
+              <div class="summary-label">{{ entry[0] }}</div>
+              <div class="summary-value">${{ entry[1] | number:'1.2-2' }}</div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>history</mat-icon>
+        Expense History
+      </mat-card-title>
+      <mat-card-subtitle>{{ expenses().length }} record(s)</mat-card-subtitle>
+      <div class="header-actions">
+        <button mat-icon-button (click)="load()" [disabled]="loading()" matTooltip="Refresh">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (loading()) {
+        <div class="loading-state">
+          <mat-spinner diameter="40" />
+          <span>Loading expenses...</span>
+        </div>
+      } @else if (error()) {
+        <div class="empty-state">
+          <mat-icon color="warn">cloud_off</mat-icon>
+          <p>{{ error() }}</p>
+          <button mat-stroked-button (click)="load()">Retry</button>
+        </div>
+      } @else if (expenses().length === 0) {
+        <div class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No expenses yet. Go parse one!</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="expenses()">
+
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let e">
+                {{ e.date ? (e.date | date:'MMM d, y') : '—' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef>Amount</th>
+              <td mat-cell *matCellDef="let e" class="amount-cell">
+                ${{ e.amount | number:'1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>Category</th>
+              <td mat-cell *matCellDef="let e">
+                <mat-chip [class]="categoryClass(e.category)">
+                  <mat-icon matChipAvatar>{{ categoryIcon(e.category) }}</mat-icon>
+                  {{ e.category }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="vendor">
+              <th mat-header-cell *matHeaderCellDef>Vendor</th>
+              <td mat-cell *matCellDef="let e">{{ e.vendor || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="description">
+              <th mat-header-cell *matHeaderCellDef>Description</th>
+              <td mat-cell *matCellDef="let e" class="desc-cell"
+                  [matTooltip]="e.rawInput ?? ''">
+                {{ e.description || '—' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="confidence">
+              <th mat-header-cell *matHeaderCellDef>Confidence</th>
+              <td mat-cell *matCellDef="let e">
+                <div class="confidence-bar-wrap">
+                  <div class="confidence-bar" [style.width.%]="confidenceBar(e.confidenceScore)"
+                    [class.high]="(e.confidenceScore ?? 0) >= 0.85"
+                    [class.medium]="(e.confidenceScore ?? 0) >= 0.5 && (e.confidenceScore ?? 0) < 0.85"
+                    [class.low]="(e.confidenceScore ?? 0) < 0.5">
+                  </div>
+                  <span class="confidence-pct">{{ confidenceBar(e.confidenceScore) }}%</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

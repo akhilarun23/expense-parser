@@ -1,0 +1,136 @@
+<div class="parse-container">
+  <mat-card class="input-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>receipt_long</mat-icon>
+        Parse Expense
+      </mat-card-title>
+      <mat-card-subtitle>Describe your expense in plain English</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Expense description</mat-label>
+        <textarea
+          matInput
+          [(ngModel)]="inputText"
+          rows="3"
+          placeholder="e.g. Spent $45 on lunch at Chipotle yesterday"
+          (keydown.enter)="$event.preventDefault(); submit()"
+        ></textarea>
+        <mat-hint>Press Enter or click Parse to submit</mat-hint>
+      </mat-form-field>
+
+      <div class="examples-row">
+        <span class="examples-label">Try:</span>
+        @for (ex of examples; track ex) {
+          <mat-chip (click)="useExample(ex)" class="example-chip">{{ ex }}</mat-chip>
+        }
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="loading() || !inputText.trim()"
+        (click)="submit()"
+      >
+        @if (loading()) {
+          <ng-container>
+            <mat-spinner diameter="20" />
+            Parsing...
+          </ng-container>
+        } @else {
+          <ng-container>
+            <mat-icon>auto_awesome</mat-icon>
+            Parse
+          </ng-container>
+        }
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  @if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (result(); as expense) {
+    <mat-card class="result-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>check_circle</mat-icon>
+          Parsed Result
+        </mat-card-title>
+        <mat-card-subtitle>Expense #{{ expense.id }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="result-grid">
+          <div class="result-field">
+            <mat-icon>attach_money</mat-icon>
+            <div>
+              <div class="field-label">Amount</div>
+              <div class="field-value amount">${{ expense.amount | number:'1.2-2' }}</div>
+            </div>
+          </div>
+
+          <div class="result-field">
+            <mat-icon>{{ categoryIcon(expense.category) }}</mat-icon>
+            <div>
+              <div class="field-label">Category</div>
+              <div class="field-value">{{ expense.category }}</div>
+            </div>
+          </div>
+
+          <div class="result-field">
+            <mat-icon>store</mat-icon>
+            <div>
+              <div class="field-label">Vendor</div>
+              <div class="field-value">{{ expense.vendor || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="result-field">
+            <mat-icon>calendar_today</mat-icon>
+            <div>
+              <div class="field-label">Date</div>
+              <div class="field-value">{{ expense.date ? (expense.date | date:'mediumDate') : '—' }}</div>
+            </div>
+          </div>
+
+          <div class="result-field full-span">
+            <mat-icon>description</mat-icon>
+            <div>
+              <div class="field-label">Description</div>
+              <div class="field-value">{{ expense.description || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="result-field">
+            <mat-icon>psychology</mat-icon>
+            <div>
+              <div class="field-label">Confidence</div>
+              <div class="field-value" [class]="confidenceColor(expense.confidenceScore)">
+                {{ confidenceLabel(expense.confidenceScore) }}
+                ({{ ((expense.confidenceScore ?? 0) * 100) | number:'1.0-0' }}%)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <mat-divider />
+
+        <div class="raw-input">
+          <span class="field-label">Original input:</span>
+          <em>"{{ expense.rawInput }}"</em>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

@@ -1,0 +1,15 @@
+<mat-toolbar color="primary">
+  <mat-icon>receipt_long</mat-icon>
+  <span class="app-title">Expense Parser</span>
+  <span class="spacer"></span>
+  <a mat-button routerLink="/parse" routerLinkActive="active-link">
+    <mat-icon>auto_awesome</mat-icon>
+    Parse
+  </a>
+  <a mat-button routerLink="/history" routerLinkActive="active-link">
+    <mat-icon>history</mat-icon>
+    History
+  </a>
+</mat-toolbar>
+
+<router-outlet />
